@@ -1,0 +1,2 @@
+pixel-effects.mjs
+Original procedural effect artwork, with the OpenAI ImageGen concepts commissioned for Arc Mech Duel on 2026-12-03 as visual references.

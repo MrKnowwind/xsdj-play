@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 30" width="200" height="60">
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#9a5134"/><stop offset=".14" stop-color="#fff2bd"/><stop offset=".32" stop-color="#db8745"/><stop offset=".66" stop-color="#ffd68a"/><stop offset=".84" stop-color="#ab603a"/><stop offset="1" stop-color="#ffe398"/>
+    </linearGradient>
+    <linearGradient id="body">
+      <stop stop-color="#433757"/><stop offset=".18" stop-color="#73648b"/><stop offset=".19" stop-color="#332e4a"/><stop offset=".8" stop-color="#211932"/><stop offset=".81" stop-color="#514160"/><stop offset="1" stop-color="#221935"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#050415"/><stop offset="1" stop-color="#070615" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="50" cy="23" rx="50" ry="7" fill="url(#shadow)"/>
+  <path fill="#0b0a1c" d="M4 12 19 3H81L96 12V21L80 28H20L4 21Z"/>
+  <path fill="url(#brass)" d="M7 16H93V20L79 26H21L7 20Z"/>
+  <path fill="url(#body)" d="M7 12H93V19L79 24H21L7 19Z"/>
+  <path fill="#100f25" d="M7 14H93V17L79 22H21L7 17Z"/>
+  <path fill="url(#brass)" d="M5 11 21 4H79L95 11V15L80 20H20L5 15Z"/>
+  <path fill="#ffe3a3" d="M5 11 21 4H79L95 11 80 17H20Z"/>
+  <path fill="#53445c" d="M10 11 22 5H78L90 11 78 16H22Z"/>
+  <path fill="#a38aa2" d="M15 11 25 7H75L85 11 75 14H25Z"/>
+  <ellipse cx="50" cy="10" rx="35" ry="6" fill="url(#shadow)"/>
+  <path fill="#fff6cf" d="M5 11h10l7 5h-4Zm77 4 6-4h7l-10 4Z"/>
+  <path fill="#372339" stroke="url(#brass)" stroke-width="1.5" d="M37 18H63L58 25H42Z"/>
+  <path fill="#ffdf87" d="M44 20h12l-2 3h-8Z"/>
+</svg>

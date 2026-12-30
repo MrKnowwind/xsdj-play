@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1723">
+  <title>械术对决</title>
+  <link rel="icon" href="data:,">
+  <link rel="modulepreload" href="./visuals.mjs?v=1.2.4">
+  <link rel="modulepreload" href="./engine.mjs?v=1.3.12">
+  <link rel="preload" as="fetch" crossorigin href="./assets/music-home.mp3">
+  <link rel="preload" as="image" href="./assets/fighters-expanded.webp">
+  <link rel="preload" as="image" href="./assets/beast-motion.webp">
+  <link rel="stylesheet" href="./game.css?v=1.3.12-shop-grid">
+</head>
+<body>
+<canvas id="shutters" width="640" height="312" aria-hidden="true" hidden></canvas>
+<main>
+  <section id="loading" class="entry">
+    <div class="loading-emblem"><canvas id="forge" width="256" height="82" aria-hidden="true"></canvas><strong>械术对决</strong></div>
+    <div class="load-panel">
+      <div class="load-caption"><p role="status">正在连接战场</p><strong id="load-percent">0%</strong></div>
+      <div id="load-bar" role="progressbar" aria-label="战场加载进度" aria-valuenow="0"><i></i></div>
+    </div>
+    <button id="retry" hidden>重试</button>
+  </section>
+  <section id="home" class="entry" hidden>
+    <nav class="home-tools" aria-label="游戏选项">
+      <button id="help" type="button" aria-label="游戏规则" title="游戏规则" aria-haspopup="dialog"><span class="icon-help" aria-hidden="true">?</span></button>
+      <button id="open-history" type="button" aria-label="历史战绩" title="历史战绩" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h16v2h2v5h-4v11h-2v2H3v-2H1v-5h4V4H3zM7 4v10h6v4h2V4zM3 16v2h8v-2z"/><path d="M8 6h6v2H8zm0 4h5v2H8z"/></svg></button>
+      <button id="open-awards" type="button" aria-label="成就" title="成就" aria-haspopup="dialog"><span class="pixel-icon icon-trophy" aria-hidden="true"></span></button>
+      <button id="home-settings" type="button" aria-label="设置" title="设置" aria-haspopup="dialog"><span class="pixel-icon icon-settings" aria-hidden="true"></span></button>
+    </nav>
+    <div id="showcase" role="img" aria-label="械术对决 · 激光剑士 VS 血武士"></div>
+    <button id="play" class="primary"><i aria-hidden="true"></i>开始游戏<i aria-hidden="true"></i></button>
+    <nav class="home-extras" aria-label="更多玩法">
+      <button id="open-wheel" aria-haspopup="dialog"><i class="wheel-icon"></i>印章转盘</button>
+      <button id="open-book" aria-haspopup="dialog"><i class="book-icon"></i>单位图鉴</button>
+    </nav>
+    <small class="version">v1.3.12</small>
+  </section>
+  <section id="game" hidden>
+    <div class="battle-frame" aria-hidden="true">
+      <svg class="all-in-frame">
+        <rect class="frame-glow" width="100%" height="100%" rx="18"/>
+        <rect class="frame-line" width="100%" height="100%" rx="18"/>
+        <rect class="frame-flow" width="100%" height="100%" rx="18" pathLength="100"/>
+      </svg>
+      <svg class="streak-frame"><rect class="frame-glow" width="100%" height="100%" rx="17"/><rect class="frame-line" width="100%" height="100%" rx="17"/><rect class="frame-flow" width="100%" height="100%" rx="17" pathLength="100"/></svg>
+    </div>
+    <canvas id="coin-effects" aria-hidden="true" hidden></canvas>
+    <header class="hud">
+      <div><span>回合</span> <strong id="round"></strong></div>
+      <div id="wallet"><span class="coin-icon" aria-hidden="true"></span><span>金币</span><span class="hud-amount"><strong id="coins"></strong><b id="coin-delta" aria-hidden="true" hidden></b></span></div>
+      <div id="win-streak" role="status" aria-atomic="true">
+        <i class="streak-flame" aria-hidden="true"></i><strong id="streak-count">0</strong><span>连胜</span>
+        <span class="streak-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <button id="seal-shop" type="button" aria-haspopup="dialog"><i class="seal-icon" aria-hidden="true"></i><span><span class="seal-name">印章 </span><span class="hud-amount"><strong id="seals">0</strong><b id="seal-delta" aria-hidden="true" hidden></b></span></span><span class="shop-label">商店</span></button>
+      <button id="battle-speed" type="button" aria-label="二倍观战速度" aria-pressed="false" title="切换观战速度">1×</button>
+      <button id="pause" type="button" aria-label="暂停" aria-haspopup="dialog"><span class="pixel-icon icon-pause" aria-hidden="true"></span></button>
+    </header>
+    <div class="battle-panel">
+    <div class="arena">
+      <canvas width="640" height="312" aria-label="自动战斗画面"></canvas>
+      <div class="battle-hud">
+        <div class="army-health" role="meter" aria-label="科技军团剩余生命" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="army-caption"><span>科技军团</span><span class="backed-label">已支持</span><strong>100%</strong></div>
+          <div class="health-track" aria-hidden="true"><i></i><i></i></div>
+        </div>
+        <div class="battle-clock">
+          <b id="clock">VS</b>
+          <div class="battle-markers">
+            <button id="weather" type="button" aria-haspopup="dialog"></button>
+            <button id="treasure-event" type="button" aria-label="事件 · 战场宝箱" title="战场宝箱" aria-haspopup="dialog" hidden>
+              <span aria-hidden="true"><i class="chest-icon"></i></span>
+            </button>
+          </div>
+        </div>
+        <div class="army-health magic" role="meter" aria-label="魔法议会剩余生命" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="army-caption"><span>魔法议会</span><span class="backed-label">已支持</span><strong>100%</strong></div>
+          <div class="health-track" aria-hidden="true"><i></i><i></i></div>
+        </div>
+      </div>
+      <div id="arena-alert" role="status" hidden></div>
+      <div class="skill-callouts" aria-hidden="true"></div>
+    </div>
+    </div>
+      <div id="item-drawer" hidden>
+        <button type="button" id="drawer-toggle" aria-expanded="false" aria-controls="pack-items" aria-label="打开战术背包">
+          <svg aria-hidden="true" viewBox="0 0 96 32" shape-rendering="crispEdges">
+            <defs>
+              <g id="pack-strap">
+                <path fill="#201527" d="M0 6h10v26H0z"/>
+                <path fill="#69353a" d="M1 7h8v25H1z"/>
+                <path fill="#ae5c37" d="M2 7h5v25H2z"/>
+                <path fill="#e69a51" d="M2 7h1v25H2zm1 0h4v2H3z"/>
+                <path fill="#542837" d="M4 12h2v2H4zm0 4h2v2H4zm0 13h2v2H4z"/>
+                <path fill="#29182b" d="M-1 20h12v8H-1z"/>
+                <path fill="#ba7038" d="M0 20h10v7H0z"/>
+                <path fill="#ffce6c" d="M0 20h10v5H0z"/>
+                <path fill="#ffefac" d="M0 20h6v1H0zm0 1h1v3H0z"/>
+                <path fill="#432132" d="M2 22h6v3H2z"/>
+                <path fill="#ffe996" d="M4 21h2v3H4z"/>
+              </g>
+              <g id="pack-wing">
+                <path fill="#562336" d="M28 15h12v6h-5v-2h-4v-2h-3z"/>
+                <path fill="#efae54" d="M28 14h13v2H30v-1h-2zm5 3h7v2h-4v-1h-3z"/>
+                <path fill="#fff1ae" d="M28 14h6v1h-6z"/>
+              </g>
+            </defs>
+            <path fill="#110f21" d="M4 13h88v5h4v18h-3v4h-5v2H8v-2H3v-4H0V18h4z"/>
+            <path fill="#67303a" d="M2 20h92v15h-3v3h-5v2H10v-2H5v-3H2z"/>
+            <path fill="#a95334" d="M6 21h84v13H6z"/>
+            <path fill="#e18c44" d="M3 20h90v2H3zm5 4h80v2H8z"/>
+            <g class="pack-base">
+              <path fill="#402033" d="M7 29h82v7h-5v3H12v-3H7z"/>
+              <path fill="#c86b35" d="M10 29h76v5h-5v2H15v-2h-5z"/>
+              <path fill="#893536" d="M29 29h38v5H29z"/>
+              <path stroke="#f1a559" stroke-dasharray="2 2" d="M29 35h38"/>
+              <g id="bag-corner">
+                <path fill="#25182d" d="M14 26h12v11H14z"/>
+                <path fill="#a24d31" d="M16 26h8v9h-8z"/>
+                <path fill="#f9b658" d="M16 33h8v2h-8zM3 29h4v4h5v5H7v-3H3z"/>
+                <path fill="#ffeb9a" d="M3 29h3v4H3zm4 4h5v1H7z"/>
+                <path fill="#92412e" d="M4 34h3v1H4zm3 2h5v2H7z"/>
+              </g>
+              <use href="#bag-corner" transform="translate(96 0) scale(-1 1)"/>
+            </g>
+            <g class="pack-inside">
+              <path fill="#180f24" d="M8 5h7V3h66v2h7v3h3v14H5V8h3z"/>
+              <path fill="#a65434" d="M9 6h7V4h64v2h7v3h2v10H7V9h2z"/>
+              <path fill="#eda451" d="M16 4h64v2H16zM9 7h9v2H9zm69 0h9v2h-9z"/>
+              <path fill="#502437" d="M12 9h6V7h60v2h6v10H12z"/>
+              <path fill="#27192e" d="M17 11h6V9h50v2h6v7H17z"/>
+              <path stroke="#dc8951" stroke-dasharray="2 2" d="M14 10h6V7h56v3h6"/>
+              <path fill="#743640" d="M26 10h2v7h-2zm42 0h2v7h-2zM31 11h34v1H31z"/>
+              <path fill="#462034" d="M42 3h12v8H42z"/>
+              <path fill="#ffcf74" d="M43 4h10v6H43zM10 10h2v2h-2zm74 0h2v2h-2z"/>
+              <path fill="#774130" d="M45 5h6v3h-6z"/>
+              <path fill="#fff2b8" d="M43 4h6v1h-6z"/>
+            </g>
+            <g class="pack-mouth">
+              <path fill="#21142a" d="M8 11h80v3h5v9h-5v3H8v-3H3v-9h5z"/>
+              <path fill="#bb653e" d="M9 12h78v3h4v6h-5v3H10v-3H5v-6h4z"/>
+              <path fill="#ffcb73" d="M10 12h76v1H10zM6 16h3v4H6zm81 0h3v4h-3z"/>
+              <path fill="#291631" d="M13 13h70v2h4v5H9v-5h4z"/>
+              <path fill="#603154" d="M17 16h62v4H17z"/>
+              <path fill="#26658a" d="M24 16h48v4H24z"/>
+              <path fill="#55deff" d="M29 18h38v2H29zm8-2h4v2h-4zm19 0h4v2h-4z"/>
+              <path fill="#edffff" d="M40 18h16v2H40zm7-3h2v2h-2z"/>
+              <path fill="#e59549" d="M10 21h76v2H10z"/>
+              <path fill="#ffdc88" d="M12 21h27v1H12zm45 0h19v1H57z"/>
+              <g id="pack-clasp">
+                <path fill="#311a2b" d="M14 20h12v13H14z"/>
+                <path fill="#ad5433" d="M16 21h8v12h-8z"/>
+                <path fill="#ffcd70" d="M15 23h10v5H15z"/>
+                <path fill="#5c2c2d" d="M17 24h6v3h-6z"/>
+                <path fill="#fff5ae" d="M19 23h2v3h-2z"/>
+              </g>
+              <use href="#pack-clasp" x="56"/>
+              <path fill="#271b32" d="M39 20h18v7h-4v3H43v-3h-4z"/>
+              <path fill="#ffbd5e" d="M40 21h16v5h-4v3h-8v-3h-4z"/>
+              <path fill="#183356" d="M43 22h10v3h-3v3h-4v-3h-3z"/>
+              <path fill="#76f6ff" d="M46 22h4v3h-1v1h-2v-1h-1z"/>
+            </g>
+            <g class="pack-glints" fill="#fff5b0">
+              <path d="M31 1h1v2h2v1h-2v2h-1V4h-2V3h2zM61 6h1v2h2v1h-2v2h-1V9h-2V8h2z"/>
+              <path fill="#b3fcff" d="M22 10h2v2h-2zm20-3h2v2h-2zm12-8h2v2h-2zm17 5h1v1h-1z"/>
+            </g>
+            <g class="pack-lid">
+              <path fill="#141126" d="M34 1h28v2h3v5h20v2h4v3h3v13h-4v2H65v2H31v-2H8v-2H4V13h3v-3h4V8h20V3h3z"/>
+              <path fill="#a55a30" d="M35 2h26v2h2v5h-5V6H38v3h-5V4h2z"/>
+              <path fill="#f3b957" d="M35 2h26v1H35zm-2 2h3v4h-3zm27 0h2v4h-2z"/>
+              <path fill="#151423" d="M38 5h20v4H38z"/>
+              <path fill="#6d3031" d="M8 11h80v3h2v10h-4v2H62v2H34v-2H10v-2H6V14h2z"/>
+              <path fill="#b75930" d="M9 10h78v3h2v8h-4v2H62v2H34v-2H11v-2H7v-8h2z"/>
+              <path fill="#d77d39" d="M10 10h76v3h2v4H8v-4h2z"/>
+              <path fill="#f2a14c" d="M11 9h74v3H11zm-3 4h5v2H8zm75 0h5v2h-5z"/>
+              <path fill="#ffce78" d="M12 9h23v1H12zm26 0h17v1H38zm23 0h18v1H61z"/>
+              <path stroke="#f4b15d" stroke-dasharray="2 2" d="M10 21h21v2h34v-2h21"/>
+              <path fill="#ffc664" d="M7 17h3v3H7zm79 0h3v3h-3z"/>
+              <use href="#pack-strap" x="15"/><use href="#pack-strap" x="71"/>
+              <use href="#pack-wing"/><use href="#pack-wing" transform="translate(96 0) scale(-1 1)"/>
+              <path fill="#25182c" d="M43 10h10v3h4v11h-3v3h-3v3h-6v-3h-3v-3h-3V13h4z"/>
+              <path fill="#b36b37" d="M44 11h8v3h4v9h-3v3h-3v2h-4v-2h-3v-3h-3v-9h4z"/>
+              <path fill="#ffcd68" d="M44 11h8v3h4v7h-3v3h-3v2h-4v-2h-3v-3h-3v-7h4z"/>
+              <path fill="#fff2b4" d="M44 11h7v1h-7zm-4 3h5v1h-4v4h-1z"/>
+              <path fill="#232241" d="M46 13h4v2h4v6h-3v2h-2v2h-2v-2h-2v-2h-3v-6h4z"/>
+              <path fill="#158cb5" d="M47 14h2v2h3v4h-2v2h-4v-2h-2v-4h3z"/>
+              <path fill="#58f4ff" d="M47 14h2v2h3v2h-4v3h-2v-2h-2v-2h3z"/>
+              <path fill="#f2ffff" d="M46 16h3v2h-3z"/>
+            </g>
+          </svg>
+        </button>
+        <div id="pack-tip" role="status" hidden></div>
+        <section id="pack-items" aria-label="战术背包，战斗减速 95%" hidden></section>
+      </div>
+    <aside class="match-panel" aria-label="阵容与竞猜">
+      <output id="verdict" aria-live="polite" hidden>
+        <strong id="verdict-title"></strong>
+        <span id="verdict-summary"><span id="verdict-caption"></span><i class="coin-icon" aria-hidden="true"></i><strong id="verdict-amount"></strong><span id="verdict-seals" hidden><i class="seal-icon" aria-hidden="true"></i><strong></strong></span></span>
+        <span class="verdict-balance"><span id="verdict-winner"></span>余额 <b id="verdict-balance"></b></span>
+      </output>
+      <div id="teams"></div>
+      <div class="action-dock">
+      <button class="pull" type="button" id="fold-stake" aria-expanded="true" aria-controls="controls ledger" aria-label="收起下注栏"></button>
+      <section id="controls">
+        <div class="choice"><div class="stake-caption"><span>使用金币</span><i class="coin-icon" aria-hidden="true"></i><strong id="stake-preview" aria-live="polite"></strong></div><div id="stakes" role="group" aria-label="选择金币投入比例"></div></div>
+        <p id="locked-stake" hidden></p>
+        <button class="primary" id="fight">开始观战</button>
+      </section>
+      <button id="ledger" title="回合记录" aria-label="回合记录" type="button" aria-haspopup="dialog">回合记录</button>
+      </div>
+    </aside>
+  </section>
+</main>
+<div id="tutorial-layer" hidden>
+  <div id="tutorial-mask" aria-hidden="true"></div>
+  <div id="tutorial-outlines" aria-hidden="true"></div>
+  <span id="tutorial-pointer" aria-hidden="true"><i></i></span>
+  <aside id="tutorial-guide" aria-label="新手引导">
+    <div class="tutorial-copy" role="status">
+      <strong id="tutorial-progress"></strong>
+      <p id="tutorial-text"></p>
+    </div>
+    <button type="button" id="tutorial-dismiss">跳过本轮引导</button>
+  </aside>
+</div>
+<dialog aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+<dialog id="wheel-panel" aria-labelledby="wheel-title"></dialog>
+<dialog id="stats-dialog" aria-labelledby="stats-title">
+  <button id="stats-close" class="dialog-close" type="button" aria-label="关闭" autofocus>×</button>
+  <h2 id="stats-title">属性图标说明</h2>
+  <ul id="stat-guide" class="unit-stats stat-guide"></ul>
+</dialog>
+<template id="team">
+  <article class="team">
+    <header><b></b><span class="backed-label">已支持</span></header>
+    <ul class="roster"></ul>
+    <button class="support" aria-pressed="false"></button>
+  </article>
+</template>
+<script type="module" src="./game.mjs?v=1.3.12-rings"></script>
+</body>
+</html>
